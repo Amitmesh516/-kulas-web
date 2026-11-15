@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Join a trip on Kulas</title>
 <style>
   :root {
@@ -119,17 +120,52 @@
     </div>
 
     <a class="btn btn-primary" id="openAppBtn" href="#">Open in Kulas</a>
-    <a class="btn btn-secondary" href="https://apps.apple.com/app/id6763915895">Get Kulas on the App Store</a>
+    <a class="btn btn-secondary" id="getAppBtn" href="https://apps.apple.com/app/id6763915895">Get Kulas on the App Store</a>
 
     <p class="hint" id="hint">
-      Don't have Kulas yet? Download it, open <strong>Join a Trip</strong>,
-      and enter the code above.
+      After installing, open Kulas, choose <strong>Join a Trip</strong>,
+      and paste or enter the code above.
     </p>
   </div>
 
   <script>
     var params = new URLSearchParams(window.location.search);
-    var code = (params.get('code') || '').trim().toUpperCase();
+    var rawCode = params.get('code') || '';
+    if (!rawCode) {
+      try { rawCode = decodeURIComponent(window.location.hash.slice(1)); }
+      catch (_) { rawCode = ''; }
+    }
+    var code = rawCode.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,12}$/.test(code)) code = '';
+
+    // Old query links still work. Keep the code in the fragment from here
+    // on; it is not sent with subsequent page requests or outbound referrers.
+    params.delete('code');
+    var search = params.toString();
+    window.history.replaceState(null, '', window.location.pathname +
+      (search ? '?' + search : '') + (code ? '#' + code : ''));
+
+    async function copyCode() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(code); return true; }
+        catch (_) { /* Older and embedded browsers may refuse clipboard access. */ }
+      }
+      var field = document.createElement('textarea');
+      var previousFocus = document.activeElement;
+      field.value = code;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      field.setSelectionRange(0, code.length);
+      try { return document.execCommand('copy'); }
+      catch (_) { return false; }
+      finally {
+        field.remove();
+        if (previousFocus) previousFocus.focus();
+      }
+    }
 
     if (code) {
       var appStoreUrl = 'https://apps.apple.com/app/id6763915895';
@@ -139,35 +175,29 @@
       document.getElementById('codeBox').classList.remove('hidden');
       document.getElementById('openAppBtn').href = schemeUrl;
 
-      document.getElementById('copyBtn').addEventListener('click', function () {
-        navigator.clipboard.writeText(code).then(function () {
-          var btn = document.getElementById('copyBtn');
-          var original = btn.textContent;
-          btn.textContent = 'Copied!';
-          setTimeout(function () { btn.textContent = original; }, 1500);
-        });
+      document.getElementById('copyBtn').addEventListener('click', async function () {
+        var copied = await copyCode();
+        var btn = document.getElementById('copyBtn');
+        btn.textContent = copied ? 'Copied!' : 'Copy code';
+        if (!copied) document.getElementById('hint').textContent =
+          'Touch and hold the code above to copy it, or note it down to enter in Kulas.';
+        setTimeout(function () { btn.textContent = 'Copy code'; }, 1500);
       });
 
-      // Reaching this page at all means the universal link didn't open the
-      // app directly (app not installed, or an in-app browser that doesn't
-      // honor universal links). Try the custom scheme once — if that also
-      // does nothing, the app genuinely isn't installed, so send them to the
-      // App Store automatically instead of making them tap a button.
-      var leftPage = false;
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden) leftPage = true;
+      var continueWithoutCopy = false;
+      document.getElementById('getAppBtn').addEventListener('click', async function (event) {
+        event.preventDefault();
+        if (continueWithoutCopy || await copyCode()) {
+          window.location.assign(appStoreUrl);
+        } else {
+          // Keep the code visible if both clipboard methods fail. A second,
+          // explicit tap continues after the person has copied/noted it.
+          document.getElementById('hint').textContent =
+            'Copy or note the code above first. Then continue to the App Store and enter it in Kulas.';
+          document.getElementById('getAppBtn').textContent = 'Continue to the App Store';
+          continueWithoutCopy = true;
+        }
       });
-      window.addEventListener('pagehide', function () { leftPage = true; });
-
-      document.getElementById('hint').textContent = 'Opening Kulas…';
-      window.location.href = schemeUrl;
-
-      setTimeout(function () {
-        if (leftPage) return; // the app opened — nothing left to do here
-        document.getElementById('hint').textContent =
-          "Don't have Kulas yet? Redirecting you to the App Store…";
-        window.location.href = appStoreUrl;
-      }, 1200);
     } else {
       document.getElementById('openAppBtn').classList.add('hidden');
       document.getElementById('hint').textContent =
