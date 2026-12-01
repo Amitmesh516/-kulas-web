@@ -441,9 +441,9 @@
       <p class="eyebrow">Legal</p>
       <h1>Privacy Policy</h1>
       <div class="meta">
-        <span>Last updated: November 26, 2026</span>
-        <span>Effective: November 26, 2026</span>
-        <span>Version 2.1</span>
+        <span>Last updated: November 30, 2026</span>
+        <span>Effective: November 30, 2026</span>
+        <span>Version 2.2</span>
       </div>
     </header>
 
@@ -453,6 +453,7 @@
       <ol>
         <li><a href="#who-we-are">Who We Are</a></li>
         <li><a href="#what-we-collect">Information We Collect</a></li>
+        <li><a href="#gmail-bookings">Gmail Booking Imports</a></li>
         <li><a href="#how-we-use">How We Use Your Information</a></li>
         <li><a href="#legal-basis">Legal Basis (GDPR)</a></li>
         <li><a href="#data-sharing">Data Sharing & Providers</a></li>
@@ -509,6 +510,12 @@
         <li><strong>Currency conversion data</strong> — when you use multi-currency expense tracking, the exchange rate is fetched from Frankfurter (a public API). No personal data is sent.</li>
       </ul>
 
+      <h3 id="gmail-bookings">Optional Gmail booking imports</h3>
+      <p>When you choose <strong>Connect Gmail</strong>, Google asks for read-only access to the mailbox you select. Kulas uses that access to search for new messages with booking-related subjects and read matching messages to identify flight, accommodation, transport, and activity reservations. Imports start with new messages after you connect. Kulas processes message bodies in memory and discards them after extraction. Email attachments stay in Gmail.</p>
+      <p>Kulas stores your Gmail address and an encrypted authorization token so imports can run in the background. The private booking inbox can contain the message ID, sender, subject, received date, and extracted booking details such as the title, location, dates, confirmation reference, and reservation link. Kulas uses the message ID to avoid duplicate imports.</p>
+      <p>If you choose to share a booking to Activities, authorized trip members can see activity details such as the title, location, and dates. The original email, sender, subject, confirmation reference, and reservation link stay private. Kulas uses Gmail data solely to provide the booking import and sharing features described here.</p>
+      <p>Kulas follows the <a href="https://developers.google.com/terms/api-services-user-data-policy" style="color:var(--text-secondary)">Google API Services User Data Policy</a>, including its Limited Use requirements, when using and transferring data received from Google APIs.</p>
+
       <h3>Information we do NOT collect</h3>
       <ul class="item-list">
         <li>Precise or background location data</li>
@@ -556,7 +563,7 @@
       <div class="providers">
         <div class="provider-row">
           <span class="provider-name">Supabase</span>
-          <span class="provider-purpose">Database, authentication, and file storage (EU West region)</span>
+          <span class="provider-purpose">Database, authentication, file storage, and Gmail booking processing (EU West region)</span>
           <span class="provider-link"><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Privacy ↗</a></span>
         </div>
         <div class="provider-row">
@@ -566,8 +573,13 @@
         </div>
         <div class="provider-row">
           <span class="provider-name">Google</span>
-          <span class="provider-purpose">Sign In with Google authentication</span>
+          <span class="provider-purpose">Sign In with Google authentication and optional Gmail booking import access</span>
           <span class="provider-link"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy ↗</a></span>
+        </div>
+        <div class="provider-row">
+          <span class="provider-name">Cloudflare</span>
+          <span class="provider-purpose">Relays the one-time Google authorization code and verification value for the Gmail connection</span>
+          <span class="provider-link"><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Privacy ↗</a></span>
         </div>
         <div class="provider-row">
           <span class="provider-name">RevenueCat</span>
@@ -612,6 +624,7 @@
         <li><strong>Purchase, subscription, and referral records</strong> — restricted records can remain after account deletion for transaction verification, support, fraud prevention, and accounting or legal obligations. They can include transaction identifiers, internal account identifiers, referral codes, and receipt-delivery snapshots containing an email address. Contact us to request erasure or restriction; legal retention requirements and unresolved transaction claims can limit erasure.</li>
         <li><strong>Auto Upload staging and records</strong> — upload files are staged temporarily for delivery and cleanup. Published media follows the same retention rules as your other trip content. Upload records support retries, deduplication, and deletion cleanup.</li>
         <li><strong>Apple Pay drafts</strong> — on supported iOS versions, unsaved drafts are available on your device for up to seven days and can be deleted sooner from Auto-expenses settings. Saved expenses follow the shared financial records rules below.</li>
+        <li><strong>Gmail booking data</strong> — use <strong>Disconnect Gmail</strong> in Booking emails or remove Kulas’s access in your Google Account. When Kulas detects that access has ended, it stops importing, deletes the active connection and private Gmail imports, and removes Gmail-derived booking details from shared activities. If you disconnect in Kulas, Kulas may keep an encrypted token and a hash of the mailbox address while it retries revoking the Google grant.</li>
         <li><strong>Crash reports</strong> — retained by Sentry for 90 days</li>
         <li><strong>Account deletion</strong> — successful deletion removes the sign-in account, profile, friendships, memberships, comments, reactions, and the user’s uploaded media and activities. File cleanup is retried if a service failure prevents completion. Shared financial and restricted transaction records are exceptions, not a promise that every record disappears.</li>
       </ul>
